@@ -1,8 +1,8 @@
--- Android arm64-v8a: native client mod for LeviLauncher, packaged as a .levipack, for Minecraft 1.26.52
+-- Android arm64-v8a: native client mod for LeviLauncher, packaged as a .levipack, for Minecraft 1.26.60
 -- (see include/android/dabr/Build.hpp and resources/android/manifest.json).
 add_requires("nlohmann_json v3.12.0")
 local root = os.projectdir()
-local version = mod_version .. "-mc26.52"
+local version = mod_version .. "-mc26.60"
 set_version(version)
 
 target("DoABarrelRoll")

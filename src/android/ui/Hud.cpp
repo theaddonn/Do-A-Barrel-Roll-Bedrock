@@ -19,7 +19,7 @@ bool momentum(RenderView& view) {
     return view.momentumWidget;
 }
 void pixel(void* context, float x, float y, bool halo) {
-    const auto fill = method<void (*)(void*, const Rect&, const Color&, float)>(context, build::slot::UiFillRectangle);
+    const auto fill = Runtime::get().native().uiFill;
     if (!fill) return;
     const Rect rect = halo ? Rect{x - 1, x + 2, y - 1, y + 2} : Rect{x, x + 1, y, y + 1};
     fill(context, rect, halo ? Color{0, 0, 0, 1} : Color{}, halo ? 0.5f : 1.0f);
@@ -28,8 +28,10 @@ void renderHook(void* screen, void* context) {
     renderNext(screen, context);
     RenderView view;
     if (!context || !momentum(view) || nowMs() - lastCursor.load() >= 250) return;
+    // Only a MinecraftUIRenderContext itself: its two functions used below were found in exactly this vtable,
+    // so calling them directly is what a virtual call on this object would do.
     if (read<void**>(context) != Runtime::get().native().uiVtable) return;
-    const auto getClip = method<Rect (*)(const void*)>(context, build::slot::UiFullClip);
+    const auto getClip = Runtime::get().native().uiClip;
     if (!getClip) return;
     const auto clip = getClip(context);
     const float width = clip.right - clip.left, height = clip.bottom - clip.top;

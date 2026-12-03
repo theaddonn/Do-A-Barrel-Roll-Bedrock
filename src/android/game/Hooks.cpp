@@ -44,7 +44,7 @@ void localTurnHook(void* actor, const Vec2& delta) {
     localTurnNext(actor, delta);
 }
 
-bool updateHook(void* client, bool initialized) {
+bool updateHook(void* client, bool initialized, bool allowGameUpdate) {
     auto& state = flight();
     auto& runtime = Runtime::get();
     if (runtime.active()) {
@@ -52,7 +52,7 @@ bool updateHook(void* client, bool initialized) {
         syncConfig();
         state.input = Input::get().poll(state.config, initialized && runtime.hudTop());
     } else Input::get().allow(false);
-    const bool result = updateNext(client, initialized);
+    const bool result = updateNext(client, initialized, allowGameUpdate);
     // Whatever path leaves this hook, the render-side hooks get the state it ended with.
     struct Publish { ~Publish() { flight().publish(); } } publishOnExit;
     const auto now = std::chrono::steady_clock::now();
@@ -63,7 +63,7 @@ bool updateHook(void* client, bool initialized) {
     if (initialized) flushMessages(client, runtime.native());
     const auto dt = state.lastFrame.time_since_epoch().count() == 0 ? 0.0 : std::chrono::duration<double>(now - state.lastFrame).count();
     state.lastFrame = now;
-    auto* player = game::localPlayer(client);
+    auto* player = game::localPlayer(client, runtime.native());
     if (!player) {
         if (state.player) { restoreCamera(); state.reset(); }
         runtime.modMenu().frame(false, state.config);
@@ -131,7 +131,7 @@ void tickHook(void* player) {
     auto& runtime = Runtime::get();
     auto& state = flight();
     if (!runtime.active()) return;
-    if (!state.client || game::localPlayer(state.client) != player) return;
+    if (!state.client || game::localPlayer(state.client, runtime.native()) != player) return;
     const auto world = game::level(player);
     if (state.player && (state.player != player || state.level != world)) {
         restoreCamera();

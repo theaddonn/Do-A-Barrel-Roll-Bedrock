@@ -84,20 +84,20 @@ void Input::gamepad(const GamepadEvent& event) {
     std::lock_guard lock(mutex);
     auto& pad = pads[event.controllerId];
     const int id = read<int>(event.data.data());
-    if (event.type == 1 && id == 2) {
+    if (event.type == build::pad::EventStick && id == build::pad::RightStick) {
         const auto state = read<int>(event.data.data(), 4);
         const auto x = read<float>(event.data.data(), 8), y = read<float>(event.data.data(), 12);
         if (std::isfinite(x) && std::isfinite(y)) {
-            pad.x = state == 2 ? 0 : std::clamp<double>(x, -1, 1);
-            pad.y = state == 2 ? 0 : std::clamp<double>(y, -1, 1);
+            pad.x = state == build::pad::StickReleased ? 0 : std::clamp<double>(x, -1, 1);
+            pad.y = state == build::pad::StickReleased ? 0 : std::clamp<double>(y, -1, 1);
             const auto config = Settings::get().snapshot();
             if (config->enableGamepad && std::hypot(pad.x, pad.y) > config->gamepadDeadzone) padActiveUntil.store(nowMs() + 150);
         }
-    } else if (event.type == 0) {
-        const bool down = read<int>(event.data.data(), 4) == 1;
-        if (id == 5) pad.left = down;
-        if (id == 6) pad.right = down;
-    } else if (event.type == 5 && !read<bool>(event.data.data())) pads.erase(event.controllerId);
+    } else if (event.type == build::pad::EventButton) {
+        const bool down = read<int>(event.data.data(), 4) == build::pad::ButtonDown;
+        if (id == build::pad::LeftShoulder) pad.left = down;
+        if (id == build::pad::RightShoulder) pad.right = down;
+    } else if (event.type == build::pad::EventConnection && !read<bool>(event.data.data())) pads.erase(event.controllerId);
 }
 
 FlightInput Input::poll(const core::Config& config, bool permitted) {

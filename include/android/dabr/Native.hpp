@@ -19,7 +19,8 @@ struct Quaternion { float x{}, y{}, z{}, w{1}; };
 struct Rect { float left{}, right{}, top{}, bottom{}; };
 struct Color { float r{1}, g{1}, b{1}, a{1}; };
 using ActionBarFn = void (*)(void*, const std::string&, const std::optional<std::string>&);
-using UpdateFn = bool (*)(void*, bool);
+using UpdateFn = bool (*)(void*, bool, bool);
+using LocalPlayerFn = void* (*)(const void*);
 using TickFn = void (*)(void*);
 using TurnFn = void (*)(void*, const Vec2&);
 using SetupCameraFn = void (*)(void*, void*, float);
@@ -31,6 +32,8 @@ using CameraComponentFn = void* (*)(void*);
 using GlideRotation = std::optional<std::pair<float, float>>;
 using GlideRotationFn = GlideRotation (*)(const void*, float, bool);
 using UiRenderFn = void (*)(void*, void*);
+using UiFillFn = void (*)(void*, const Rect&, const Color&, float);
+using UiClipFn = Rect (*)(const void*);
 using CursorRenderFn = void (*)(void*, void*, void*, void*, int);
 struct GamepadEvent {
     int type{};
@@ -41,6 +44,7 @@ using GamepadEventFn = GamepadEvent (*)(void*, const void*);
 struct Targets {
     ActionBarFn actionBar{};
     UpdateFn update{};
+    LocalPlayerFn localPlayer{};
     TickFn tick{};
     TurnFn applyTurn{}, localTurn{};
     SetupCameraFn setupCamera{};
@@ -52,6 +56,8 @@ struct Targets {
     GlideRotationFn modelRotation{};
     GamepadEventFn gamepad{};
     UiRenderFn uiRender{};
+    UiFillFn uiFill{};
+    UiClipFn uiClip{};
     CursorRenderFn cursor{};
     void** uiVtable{};
 };
@@ -66,11 +72,6 @@ template<class T> void write(void* object, std::size_t offset, const T& value) {
     std::memcpy(static_cast<std::byte*>(object) + offset, &value, sizeof(value));
 }
 
-template<class F> F method(const void* object, std::size_t slot) {
-    if (!object) return nullptr;
-    const auto table = read<const void* const*>(object);
-    return table ? reinterpret_cast<F>(const_cast<void*>(table[slot])) : nullptr;
-}
 constexpr std::uint32_t typeHash(std::string_view value) {
     std::uint32_t hash = 2166136261u;
     for (const unsigned char byte : value) hash = (hash ^ byte) * 16777619u;

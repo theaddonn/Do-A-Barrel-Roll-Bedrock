@@ -45,9 +45,8 @@ void* component(const void* ctx, std::uint32_t hash, std::size_t stride) {
     return pages[packedIndex >> 7] + (packedIndex & 127) * stride;
 }
 
-void* localPlayer(void* client) {
-    const auto get = method<void* (*)(void*)>(client, build::slot::LocalPlayer);
-    return get ? get(client) : nullptr;
+void* localPlayer(void* client, const Targets& targets) {
+    return client && targets.localPlayer ? targets.localPlayer(client) : nullptr;
 }
 Vec3 velocity(const void* actor) {
     const auto* state = actor ? read<const void*>(actor, build::field::ActorState) : nullptr;
@@ -64,7 +63,7 @@ core::PlayerState snapshot(void* actor, const Targets& targets) {
     const auto v = velocity(actor);
     if (finite(v)) result.velocity = {v.x, v.y, v.z};
     result.isGliding = targets.isGliding(actor);
-    result.isSubmergedInWater = targets.inWater(actor);
+    result.isSubmergedInWater = targets.inWater(context(actor));
     result.onGround = targets.onGround(context(actor));
     if (const auto* move = component(context(actor), typeHash("MoveInputComponent"), build::field::MoveInputSize))
         result.isJumping = (read<std::uint16_t>(move, build::field::MoveInputFlags) & 16) != 0;
