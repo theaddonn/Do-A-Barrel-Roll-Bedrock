@@ -1,12 +1,12 @@
 #pragma once
 
-// Engine-independent port of the client-side logic of "Do a Barrel Roll" (see Math.h for angle conventions).
+// Engine-independent port of the client-side logic of "Do a Barrel Roll" (see Math.hpp for angle conventions).
 // Single-threaded: call frame() once per rendered frame and tick() once per game tick (20 Hz).
 // Velocity is in blocks per tick, dt in seconds.
 
-#include "levilamina/core/Config.h"
-#include "common/Math.h"
-#include "common/Smoother.h"
+#include "common/Config.hpp"
+#include "common/Math.hpp"
+#include "common/Smoother.hpp"
 
 #include <optional>
 
@@ -59,6 +59,7 @@ struct FrameInput {
     double      dt      = 0.0; // seconds since the previous frame
     double      mouseDx = 0.0; // raw cursor delta this frame
     double      mouseDy = 0.0;
+    bool        touchLook = false; // the look delta is a touch gesture: scaled by Config::touch, not desktop
     KeyStates   keys;
     GamepadAxes pad;
     PlayerState player;
@@ -107,6 +108,9 @@ public:
     /// Call once per game tick: updates the rolling flag and roll history, resets roll when not rolling and
     /// clears smoothers when not flying.
     void tick(const PlayerState& p);
+
+    /// Forgets all flight state (roll, smoothing, momentum, activation), e.g. when the player or world changes.
+    void reset();
 
     /// Port of LivingEntityMixin#wrapElytraVelocity. `tickCount` is the world game time (particle cadence).
     /// Returns nullopt if thrust is disabled or the player is not rolling.

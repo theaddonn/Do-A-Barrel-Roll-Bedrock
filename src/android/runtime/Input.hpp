@@ -1,7 +1,7 @@
 #pragma once
 
 #include "config/Settings.hpp"
-#include "core/FlightController.h"
+#include "common/FlightController.hpp"
 #include <dabr/Native.hpp>
 #include <array>
 #include <atomic>

@@ -1,11 +1,11 @@
-#include "levilamina/DoABarrelRoll.h"
+#include "levilamina/DoABarrelRoll.hpp"
 
 #include "ll/api/mod/RegisterHelper.h"
 #ifdef DABR_SERVER
-#include "levilamina/server/ServerState.h"
+#include "levilamina/server/ServerState.hpp"
 #else
-#include "levilamina/hooks/Net.h"
-#include "levilamina/hooks/State.h"
+#include "levilamina/hooks/Net.hpp"
+#include "levilamina/hooks/State.hpp"
 #endif
 
 namespace do_a_barrel_roll {

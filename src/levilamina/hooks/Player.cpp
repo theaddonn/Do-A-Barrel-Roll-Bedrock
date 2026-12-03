@@ -3,7 +3,7 @@
 // Bedrock has no travelGliding() to wrap, so thrust is added to the player's velocity once per tick after the
 // vanilla tick. Server agreement is handled in Server.cpp.
 
-#include "levilamina/hooks/State.h"
+#include "levilamina/hooks/State.hpp"
 
 #include <cmath>
 

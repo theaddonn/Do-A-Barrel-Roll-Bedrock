@@ -11,47 +11,62 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
 
-  publish:
-    needs: build
+  update-release-notes:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
+
+      - id: extract-release-notes
+        uses: ffurrer2/extract-release-notes@v3
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          body: |
+            ${{ steps.extract-release-notes.outputs.release_notes }}
+
+  upload-to-release:
+    needs:
+      - build
+      - update-release-notes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      REPOSITORY_NAME: ${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/download-artifact@v8
         with:
           name: ${{ github.event.repository.name }}-${{ github.sha }}-client-windows-x64
           path: artifacts/client
+
       - uses: actions/download-artifact@v8
         with:
           name: ${{ github.event.repository.name }}-${{ github.sha }}-server-windows-x64
           path: artifacts/server
+
       - uses: actions/download-artifact@v8
         with:
           name: ${{ github.event.repository.name }}-${{ github.sha }}-client-android-arm64-v8a
           path: artifacts/android
-      - name: Prepare packages
+
+      # The zip names are the ones tooth.json downloads.
+      - name: Package
         run: |
           mkdir -p dist
-          cp CHANGELOG.md LICENSE NOTICE.md README.md artifacts/client/
-          cp CHANGELOG.md LICENSE NOTICE.md README.md artifacts/server/
-          cp artifacts/android/DoABarrelRoll.so dist/
+          for variant in client server; do
+            cp CHANGELOG.md LICENSE README.md "artifacts/$variant/"
+            (cd "artifacts/$variant" && zip -r "$GITHUB_WORKSPACE/dist/$REPOSITORY_NAME-$variant-windows-x64.zip" .)
+          done
           cp artifacts/android/DoABarrelRoll.levipack dist/
-      - name: Package Windows client
-        run: zip -r "$GITHUB_WORKSPACE/dist/$REPOSITORY_NAME-client-windows-x64.zip" .
-        working-directory: artifacts/client
-        env:
-          REPOSITORY_NAME: ${{ github.event.repository.name }}
-      - name: Package Windows server
-        run: zip -r "$GITHUB_WORKSPACE/dist/$REPOSITORY_NAME-server-windows-x64.zip" .
-        working-directory: artifacts/server
-        env:
-          REPOSITORY_NAME: ${{ github.event.repository.name }}
+
       - uses: softprops/action-gh-release@v3
         with:
           fail_on_unmatched_files: true
           files: |
-            dist/*-client-windows-x64.zip
-            dist/*-server-windows-x64.zip
-            dist/DoABarrelRoll.so
+            dist/${{ github.event.repository.name }}-client-windows-x64.zip
+            dist/${{ github.event.repository.name }}-server-windows-x64.zip
             dist/DoABarrelRoll.levipack

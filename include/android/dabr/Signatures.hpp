@@ -4,8 +4,18 @@
 #include <cstddef>
 #include <string_view>
 
+// Byte signatures for libminecraftpe.so, see Build.hpp for the build they belong to.
+//
+// A pattern may start anywhere inside its function. ResolveKind::Function resolves to the entry of the function
+// containing the match; ResolveKind::Call resolves to the target of the `bl` at callOffset bytes into the match.
+// References cross-check: the `bl` at callOffset in the match of `source` must call the address found for `id`.
 namespace dabr::build {
 enum class Symbol { ActionBar, Update, Tick, ApplyTurn, LocalTurn, SetupCamera, CameraComponent, RenderPrep, Render, TryGlide, ModelRotation, Gamepad, UiRender, Cursor, OnGround, IsGliding, InWater, FallFlyTicks, Count };
+/// For log messages, in Symbol order.
+inline constexpr std::array<std::string_view, static_cast<std::size_t>(Symbol::Count)> SymbolNames{
+    "ActionBar", "Update", "Tick", "ApplyTurn", "LocalTurn", "SetupCamera", "CameraComponent", "RenderPrep", "Render",
+    "TryGlide", "ModelRotation", "Gamepad", "UiRender", "Cursor", "OnGround", "IsGliding", "InWater", "FallFlyTicks",
+};
 enum class ResolveKind { Function, Call };
 struct CodeSpec { Symbol id; std::string_view pattern; ResolveKind resolve; std::size_t callOffset; };
 struct ReferenceSpec { Symbol id, source; std::size_t callOffset; };
@@ -47,6 +57,7 @@ inline constexpr std::array<CodeSpec, 18> Code{{
     {Symbol::FallFlyTicks,
         "?? ?? ?? 37 E0 03 13 AA ?? ?? ?? 95 00 00 22 1E ?? ?? ?? 52 ?? ?? ?? 1E 01 01 27 1E 00 28 28 1E", ResolveKind::Call, 8},
 }};
+static_assert(Code.size() == static_cast<std::size_t>(Symbol::Count), "every Symbol needs a signature");
 inline constexpr std::array<ReferenceSpec, 6> References{{
     {Symbol::OnGround, Symbol::TryGlide, 8},
     {Symbol::FallFlyTicks, Symbol::TryGlide, 20},

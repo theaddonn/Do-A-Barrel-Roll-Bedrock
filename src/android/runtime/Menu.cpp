@@ -8,7 +8,7 @@ namespace dabr {
 namespace {
 constexpr auto moduleId = "doabarrelroll";
 constexpr auto controlsId = "doabarrelroll_controls";
-constexpr const char* actions[]{"toggle_enabled", "pitch_up", "pitch_down", "yaw_left", "yaw_right", "roll_left", "roll_right"};
+constexpr auto& actions = core::kActionNames;
 constexpr const char* labels[]{"Flight", "Pitch up", "Pitch down", "Yaw left", "Yaw right", "Roll left", "Roll right"};
 
 std::string schema(const core::Config& current) {
@@ -113,6 +113,7 @@ void Menu::buttons(double value) {
     }
 }
 void Menu::frame(bool flying, const core::Config& config) {
+    std::lock_guard lock(frameMutex);
     if (!registered) return;
     if (config.buttonOpacity != opacity) buttons(config.buttonOpacity);
     const bool visible = flying && config.touchButtons;
@@ -127,6 +128,7 @@ void Menu::enabled(bool value) {
     refresh();
 }
 void Menu::disconnect() {
+    std::lock_guard lock(frameMutex);
     if (registered) {
         if (unregisterButton) for (const auto* action : actions) unregisterButton(std::string("doabarrelroll_") + action);
         if (unregisterModule) { unregisterModule(controlsId); unregisterModule(moduleId); }

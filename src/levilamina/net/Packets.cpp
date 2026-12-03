@@ -1,4 +1,4 @@
-#include "levilamina/net/Packets.h"
+#include "levilamina/net/Packets.hpp"
 
 #include "mc/deps/core/utility/BinaryStream.h"
 #include "mc/deps/core/utility/ReadOnlyBinaryStream.h"

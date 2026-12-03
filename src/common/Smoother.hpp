@@ -1,9 +1,10 @@
 #pragma once
 
-#include "common/Math.h"
+#include "common/Math.hpp"
 
 namespace do_a_barrel_roll::core {
 
+/// Port of net.minecraft.util.math.Smoother (the SmoothUtil used for mouse smoothing).
 class Smoother {
 public:
     double smooth(double original, double smoother) {
@@ -25,4 +26,4 @@ private:
     double mMovementLatency = 0.0;
 };
 
-}
+} // namespace do_a_barrel_roll::core

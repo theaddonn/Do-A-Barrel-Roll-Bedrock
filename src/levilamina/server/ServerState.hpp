@@ -1,6 +1,6 @@
 #pragma once
 
-#include "mod/core/ServerConfig.h"
+#include "levilamina/core/ServerConfig.hpp"
 
 #include <chrono>
 #include <cstdint>

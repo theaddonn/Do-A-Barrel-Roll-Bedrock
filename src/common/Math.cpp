@@ -1,4 +1,4 @@
-#include "common/Math.h"
+#include "common/Math.hpp"
 
 namespace do_a_barrel_roll::core {
 
@@ -76,12 +76,15 @@ LookResult changeLookInLocalFrame(
     left = left.rotatedX(-currentPitch * kToRad);
     left = left.rotatedY(-(currentYaw + 180) * kToRad);
 
+    // Pitch about the local left axis
     facing = facing.rotatedAxis(-0.15 * pitch * kToRad, left);
 
+    // Yaw (about local up)
     Vec3 up = facing.cross(left);
     facing  = facing.rotatedAxis(0.15 * yaw * kToRad, up);
     left    = left.rotatedAxis(0.15 * yaw * kToRad, up);
 
+    // Roll (about facing)
     left = left.rotatedAxis(0.15 * roll * kToRad, facing);
 
     double newPitch = -std::asin(clamp(facing.y, -1.0, 1.0)) * kToDeg;
@@ -90,10 +93,11 @@ LookResult changeLookInLocalFrame(
     Vec3   normalLeft = Vec3{1, 0, 0}.rotatedY(-(newYaw + 180) * kToRad);
     double newRoll    = -std::atan2(left.cross(normalLeft).dot(facing), left.dot(normalLeft)) * kToDeg;
 
+    // The unbounded input yaw can be outside atan2's [-180, 180]: wrap the delta so yaw stays continuous.
     double deltaYaw = newYaw - currentYaw;
     deltaYaw -= 360.0 * std::floor((deltaYaw + 180.0) / 360.0);
 
     return {currentPitch + (newPitch - currentPitch), currentYaw + deltaYaw, newRoll, newRoll - currentRoll};
 }
 
-}
+} // namespace do_a_barrel_roll::core

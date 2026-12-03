@@ -5,6 +5,7 @@
 #include "ui/Feedback.hpp"
 #include <algorithm>
 #include <cmath>
+#include <mutex>
 
 namespace dabr {
 namespace {
@@ -15,6 +16,8 @@ BoolFn tryGlideNext{};
 GlideRotationFn modelNext{};
 GamepadEventFn gamepadNext{};
 thread_local bool applyingTurn{};
+std::mutex viewMutex;
+RenderView view;
 
 void syncConfig() {
     auto& state = flight();
@@ -50,6 +53,8 @@ bool updateHook(void* client, bool initialized) {
         state.input = Input::get().poll(state.config, initialized && runtime.hudTop());
     } else Input::get().allow(false);
     const bool result = updateNext(client, initialized);
+    // Whatever path leaves this hook, the render-side hooks get the state it ended with.
+    struct Publish { ~Publish() { flight().publish(); } } publishOnExit;
     const auto now = std::chrono::steady_clock::now();
     if (!runtime.active()) {
         if (state.player) { restoreCamera(); state.reset(); runtime.modMenu().frame(false, state.config); }
@@ -157,13 +162,13 @@ bool tryGlideHook(const void* player) {
 GlideRotation modelHook(const void* player, float partial, bool firstPerson) {
     auto result = modelNext(player, partial, firstPerson);
     if (!Runtime::get().active() || !result || firstPerson) return result;
-    auto& state = flight();
-    if (player != state.player) return result;
-    if (state.cameraOverride) {
+    const auto view = renderView();
+    if (player != view.player) return result;
+    if (view.cameraOverride) {
         const auto t = Runtime::get().native().fallFlyTicks(player) + partial;
-        result->first = (-90.0f - static_cast<float>(state.pitch)) * std::clamp(t * t / 100.0f, 0.0f, 1.0f);
+        result->first = (-90.0f - static_cast<float>(view.pitch)) * std::clamp(t * t / 100.0f, 0.0f, 1.0f);
     }
-    if (state.cameraRoll != 0 && std::isfinite(state.cameraRoll)) result->second = state.cameraRoll;
+    if (view.cameraRoll != 0 && std::isfinite(view.cameraRoll)) result->second = view.cameraRoll;
     return result;
 }
 
@@ -175,6 +180,23 @@ GamepadEvent gamepadHook(void* self, const void* token) {
 }
 
 FlightState& flight() { static FlightState state; return state; }
+RenderView renderView() {
+    std::lock_guard lock(viewMutex);
+    return view;
+}
+void FlightState::publish() const {
+    RenderView next;
+    next.client = client;
+    next.player = player;
+    next.pitch = pitch;
+    next.yaw = yaw;
+    next.cameraRoll = cameraRoll;
+    next.cameraOverride = cameraOverride;
+    next.momentumWidget = hudVisible && config.showMomentumWidget && config.momentumBasedMouse;
+    next.turnVec = controller.mouseTurnVec();
+    std::lock_guard lock(viewMutex);
+    view = next;
+}
 void FlightState::reset() {
     controller.reset();
     player = level = dimension = nullptr;
@@ -185,6 +207,7 @@ void FlightState::reset() {
     lastFrame = lastTick = {};
     clearHud();
     Input::get().clear();
+    publish();
 }
 
 bool installGameHooks(Host& host, const Targets& target) {

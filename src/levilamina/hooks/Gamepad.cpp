@@ -9,7 +9,7 @@
 //   LB / RB        yaw left / right (roll when switch_roll_and_yaw)
 //   RT / LT        thrust forward / backward
 
-#include "levilamina/hooks/State.h"
+#include "levilamina/hooks/State.hpp"
 
 #ifndef NOMINMAX
 #define NOMINMAX

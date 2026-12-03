@@ -2,8 +2,8 @@
 // the mod owns the camera, the forward tilt (x) is derived from the mod's pitch instead of the clamped game pitch.
 // applyGlobalAnims rotates about X by x, then about Y by y (skipped when y == 0).
 
-#include "levilamina/hooks/Net.h"
-#include "levilamina/hooks/State.h"
+#include "levilamina/hooks/Net.hpp"
+#include "levilamina/hooks/State.hpp"
 
 #include "ll/api/memory/Hook.h"
 #include "ll/api/service/TargetedBedrock.h"

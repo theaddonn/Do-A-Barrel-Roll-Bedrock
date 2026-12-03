@@ -5,7 +5,7 @@
 // process the server policy runs in-process, so it is hooked: while the local player is thrusting, a correction for
 // that player becomes AcceptClient. A remote server never calls this code; Player.cpp detects that and skips thrust.
 
-#include "levilamina/hooks/State.h"
+#include "levilamina/hooks/State.hpp"
 
 #include "ll/api/memory/Hook.h"
 #include "mc/entity/components/CorrectionMethod.h"

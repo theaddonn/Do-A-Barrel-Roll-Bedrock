@@ -15,6 +15,7 @@ private:
     void buttons(double opacity);
     void refresh();
     std::mutex schemaMutex;
+    std::mutex frameMutex; // frame() comes from the client update and from disable()
     void* handle{};
     std::string owner;
     bool registered{}, controlsVisible{};

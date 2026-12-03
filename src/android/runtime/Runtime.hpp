@@ -8,6 +8,12 @@
 #include <mutex>
 
 namespace dabr {
+// Lifecycle, as driven by the launcher:
+//   load    connects to the launcher (hooks, mod menu, input) and reads the settings. No game hooks yet.
+//   enable  resolves the game functions and hooks them, once libminecraftpe.so is loaded.
+//   disable turns the hooks into pass-throughs; the client update hook then drops the flight state.
+//   unload  is disable plus leaving the mod menu. It does NOT unhook: the hooks stay installed as
+//           pass-throughs until the process ends, see Host.hpp for why that is the safe choice.
 class Runtime {
 public:
     static Runtime& get();

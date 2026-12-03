@@ -2,7 +2,7 @@
 // the player from its inputs (which know nothing about thrust) and corrects the client when the positions differ.
 // While a handshaken client reports thrusting, and for a grace period afterwards, its position is accepted instead.
 
-#include "levilamina/server/ServerState.h"
+#include "levilamina/server/ServerState.hpp"
 
 #include "ll/api/memory/Hook.h"
 #include "mc/entity/components/CorrectionMethod.h"

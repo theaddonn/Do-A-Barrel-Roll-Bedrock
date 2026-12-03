@@ -2,7 +2,7 @@
 // RenderCameraComponent, so roll is injected there before the call and restored after rendering (the camera is set up
 // in both _renderLevelPrep and render). If the component is not found, the finished view matrix is edited instead.
 
-#include "levilamina/hooks/State.h"
+#include "levilamina/hooks/State.hpp"
 
 #include "ll/api/memory/Hook.h"
 #include "ll/api/service/TargetedBedrock.h"

@@ -1,6 +1,9 @@
-set_version("1.0.0")
+-- Android arm64-v8a: native client mod for LeviLauncher, packaged as a .levipack, for Minecraft 1.26.52
+-- (see include/android/dabr/Build.hpp and resources/android/manifest.json).
 add_requires("nlohmann_json v3.12.0")
 local root = os.projectdir()
+local version = mod_version .. "-mc26.52"
+set_version(version)
 
 target("DoABarrelRoll")
     set_kind("shared")
@@ -15,7 +18,6 @@ target("DoABarrelRoll")
         path.join(root, "src/android/main.cpp"),
         path.join(root, "src/common/*.cpp"),
         path.join(root, "src/android/config/*.cpp"),
-        path.join(root, "src/android/core/*.cpp"),
         path.join(root, "src/android/game/*.cpp"),
         path.join(root, "src/android/runtime/*.cpp"),
         path.join(root, "src/android/ui/*.cpp")
@@ -23,10 +25,11 @@ target("DoABarrelRoll")
     add_includedirs(path.join(root, "include/android"), path.join(root, "src"), path.join(root, "src/android"))
     add_packages("nlohmann_json")
     add_cxxflags("-g0", "-fPIC", "-fno-rtti", "-Wno-invalid-offsetof", "-fvisibility=hidden", "-fvisibility-inlines-hidden")
-    add_links("android", "dl", "m")
+    add_links("android", "dl", "log", "m")
     add_shflags("-Wl,-z,max-page-size=16384", "-Wl,--version-script=" .. path.join(os.projectdir(), "src", "android", "exports.map"), {force = true})
     if is_mode("release") then
-        set_optimize("fast")
+        -- -O2. Never "aggressive" (-Ofast): fast-math breaks the roll math (atan2, angle wrapping, NaN checks).
+        set_optimize("faster")
     end
     on_load(function(target)
         import("core.project.config")
@@ -68,6 +71,8 @@ target("DoABarrelRoll")
         end
         assert(python, "Python 3 is required to package DoABarrelRoll.levipack")
         table.insert(args, path.join(os.projectdir(), "scripts", "package_levipack.py"))
+        table.insert(args, "--version")
+        table.insert(args, (target:version()))
         table.insert(args, "--library")
         table.insert(args, target:targetfile())
         table.insert(args, "--output")

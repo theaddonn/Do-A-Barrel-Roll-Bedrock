@@ -7,7 +7,7 @@
 #include "mc/deps/core/utility/optional_ref.h"
 
 #include "ll/api/network/packet/Packet.h"
-#include "levilamina/core/ServerConfig.h"
+#include "levilamina/core/ServerConfig.hpp"
 
 #include <cstdint>
 

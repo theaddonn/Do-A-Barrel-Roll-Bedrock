@@ -1,11 +1,11 @@
 {
   "type": "preload-native",
   "name": "Do a Barrel Roll",
-  "author": "Light & theaddon",
+  "author": "theaddonn (lucy) & Light",
   "description": "Client-side elytra pitch, yaw and roll with banking, momentum steering and configurable touch controls.",
-  "version": "1.0.0",
+  "version": "${modVersion}",
   "license": "GPL-3.0-only",
-  "entry": "DoABarrelRoll.so",
+  "entry": "${modFile}",
   "icon": "icon.png",
   "overwrite_files": [
     "icon.png"

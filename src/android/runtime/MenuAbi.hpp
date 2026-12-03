@@ -1,5 +1,10 @@
 #pragma once
 
+// Mirror of the types in pl/ModMenu.hpp from the launcher's preloader SDK (LiteLDev/preloader-android). The mod
+// does not link the SDK: Menu.cpp looks the functions up in the already loaded libpreloader.so by their mangled
+// names, so a launcher without them makes the mod refuse to load instead of failing to link. These structs are
+// passed by reference across that boundary and must match the SDK field for field, keep them in sync with it.
+
 #include <cstdint>
 #include <functional>
 #include <span>

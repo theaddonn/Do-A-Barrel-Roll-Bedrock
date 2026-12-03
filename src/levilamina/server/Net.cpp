@@ -1,9 +1,9 @@
 // Server half of the handshake, roll sync and the marker command that advertises the mod to clients.
 
-#include "levilamina/server/ServerState.h"
+#include "levilamina/server/ServerState.hpp"
 
-#include "levilamina/net/Packets.h"
-#include "levilamina/net/Protocol.h"
+#include "levilamina/net/Packets.hpp"
+#include "levilamina/net/Protocol.hpp"
 
 #include "ll/api/command/CommandHandle.h"
 #include "ll/api/command/CommandRegistrar.h"

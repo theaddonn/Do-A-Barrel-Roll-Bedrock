@@ -2,8 +2,8 @@
 
 // Shared runtime state of the Bedrock hook layer. Everything runs on the client main/render thread.
 
-#include "levilamina/core/Config.h"
-#include "levilamina/core/FlightController.h"
+#include "common/Config.hpp"
+#include "common/FlightController.hpp"
 
 #include <atomic>
 #include <chrono>

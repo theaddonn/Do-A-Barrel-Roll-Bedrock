@@ -2,7 +2,7 @@
 
 // Geometry of the horizon line and momentum crosshair widgets, in GUI-scaled pixels.
 
-#include "common/Math.h"
+#include "common/Math.hpp"
 
 #include <vector>
 

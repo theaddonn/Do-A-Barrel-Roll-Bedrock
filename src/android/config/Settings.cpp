@@ -1,4 +1,5 @@
 #include "Settings.hpp"
+#include "runtime/Log.hpp"
 #include <algorithm>
 #include <cmath>
 #include <nlohmann/json.hpp>
@@ -54,24 +55,45 @@ std::string valueOf(const core::Config& config, const SettingSpec& spec) {
 Settings& Settings::get() { static Settings instance; return instance; }
 std::shared_ptr<const core::Config> Settings::snapshot() const { return std::atomic_load(&current); }
 
-bool Settings::load(const std::filesystem::path& root) {
-    std::lock_guard lock(mutex);
-    path = root / "config" / "config.json";
-    core::Config config;
-    if (!config.load(path)) return false;
+namespace {
+// Numbers outside their slider range (or NaN) are pulled back in, key codes become integers.
+void sanitize(core::Config& config) {
     auto values = config.toJson();
+    const auto defaults = core::Config{}.toJson();
     for (const auto& spec : specs) {
         if (spec.kind != K::Number && spec.kind != K::Keybind) continue;
-        auto& value = values[nlohmann::json::json_pointer(spec.path)];
+        const nlohmann::json::json_pointer pointer(spec.path);
+        auto& value = values[pointer];
         double number = value.get<double>();
-        if (!std::isfinite(number)) number = nlohmann::json(core::Config{}.toJson()).at(nlohmann::json::json_pointer(spec.path)).get<double>();
+        if (!std::isfinite(number)) number = defaults.at(pointer).get<double>();
         number = std::clamp(number, spec.minimum, spec.maximum);
         value = spec.kind == K::Keybind ? nlohmann::json(static_cast<int>(number)) : nlohmann::json(number);
     }
     config.readJson(values);
-    if (!config.save(path)) return false;
+}
+}
+
+void Settings::load(const std::filesystem::path& root) {
+    std::lock_guard lock(mutex);
+    path = root.empty() ? std::filesystem::path{} : root / "config" / "config.json";
+    core::Config config;
+    if (path.empty()) {
+        DABR_LOG(WARN, "No mod directory: settings will not be saved");
+    } else if (!config.load(path)) {
+        // Keep the user's file for them to repair instead of overwriting it with defaults. If it cannot be
+        // moved aside, leave it where it is and do not save over it this session.
+        auto broken = path;
+        broken += ".invalid";
+        std::error_code ec;
+        std::filesystem::rename(path, broken, ec);
+        DABR_LOG(WARN, "Could not parse %s, using defaults%s", path.c_str(), ec ? " (settings will not be saved)" : " (kept as config.json.invalid)");
+        if (ec) path.clear();
+        config = {};
+    }
+    sanitize(config);
+    // Creates the file on first start; an existing file is only rewritten if a value had to be corrected.
+    if (!path.empty() && !config.save(path)) DABR_LOG(WARN, "Could not write %s", path.c_str());
     std::atomic_store(&current, std::make_shared<const core::Config>(config));
-    return true;
 }
 
 bool Settings::change(std::string_view key, std::string_view text) {
@@ -99,7 +121,8 @@ bool Settings::change(std::string_view key, std::string_view text) {
         if (root.at(nlohmann::json::json_pointer(spec.path)) == value) return true;
         root[nlohmann::json::json_pointer(spec.path)] = std::move(value);
         config.readJson(root);
-        if (!config.save(path)) return false;
+        // The setting applies even if it cannot be stored (read-only directory): it then lasts for this session.
+        if (!path.empty() && !config.save(path)) DABR_LOG(WARN, "Could not write %s", path.c_str());
         std::atomic_store(&current, std::make_shared<const core::Config>(config));
         return true;
     }

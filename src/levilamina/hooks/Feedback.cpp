@@ -1,4 +1,4 @@
-#include "levilamina/hooks/Feedback.h"
+#include "levilamina/hooks/Feedback.hpp"
 
 #include "mc/client/game/ClientInstance.h"
 #include "mc/client/gui/GuiData.h"

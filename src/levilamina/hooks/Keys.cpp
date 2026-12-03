@@ -1,9 +1,9 @@
 // Keybinds via ll::input::KeyRegistry (listed in the controls screen under the mod's name; key codes are Windows
 // virtual-key codes). Handlers cannot be unregistered, so they are gated by `active`.
 
-#include "levilamina/DoABarrelRoll.h"
-#include "levilamina/hooks/Feedback.h"
-#include "levilamina/hooks/State.h"
+#include "levilamina/DoABarrelRoll.hpp"
+#include "levilamina/hooks/Feedback.hpp"
+#include "levilamina/hooks/State.hpp"
 
 #include "ll/api/input/KeyRegistry.h"
 #include "ll/api/memory/Hook.h"

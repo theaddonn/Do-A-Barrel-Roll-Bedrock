@@ -1,4 +1,4 @@
-#include "levilamina/core/FlightController.h"
+#include "common/FlightController.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -59,6 +59,17 @@ void FlightController::onTickMovementEnd(bool onGround, bool jumpHeld) {
         mActivation.thirdJump  = false;
     }
     mActivation.wasJumping = jumpHeld;
+}
+
+void FlightController::reset() {
+    mActivation = {};
+    mPitchSmoother.clear();
+    mYawSmoother.clear();
+    mRollSmoother.clear();
+    mMouseTurnVec = {};
+    mGraceTicks   = 0;
+    mRolling      = false;
+    mRoll = mPrevRoll = mRollBack = mLastRollBack = 0.0f;
 }
 
 float FlightController::getRoll(float tickDelta) const {
@@ -135,7 +146,10 @@ RotationInstant FlightController::applyModifiers(RotationInstant delta, const Fr
     if (!mConfig.switchRollAndYaw) std::swap(delta.yaw, delta.roll);
     if (mConfig.invertPitch) delta.pitch = -delta.pitch;
 
-    // Key controls, not affected by the swap
+    // Look sensitivity: touch gestures have their own (Android), everything else is "desktop".
+    delta = delta.applySensitivity(in.touchLook ? mConfig.touch : mConfig.desktop);
+
+    // Key controls, not affected by the swap. Always desktop sensitivity.
     double d = 1800.0 * dt, p = 0, y = 0, r = 0;
     if (in.keys.pitchUp) p -= d;
     if (in.keys.pitchDown) p += d;
@@ -143,9 +157,8 @@ RotationInstant FlightController::applyModifiers(RotationInstant delta, const Fr
     if (in.keys.yawRight) y += d;
     if (in.keys.rollLeft) r -= d;
     if (in.keys.rollRight) r += d;
-    delta = fixNaN(delta.add(p, y, r));
-
-    delta = fixNaN(delta.applySensitivity(mConfig.desktop));
+    const auto& k = mConfig.desktop;
+    delta         = fixNaN(delta.add(p * k.pitch, y * k.yaw, r * k.roll));
 
     // Gamepad is rate based. Stick Y pitches, stick X rolls (yaws with switchRollAndYaw, then the bumpers roll).
     if (in.pad.any()) {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/Config.h"
+#include "common/Config.hpp"
 #include <memory>
 #include <mutex>
 #include <span>
@@ -25,7 +25,10 @@ std::string valueOf(const core::Config&, const SettingSpec&);
 class Settings {
 public:
     static Settings& get();
-    bool load(const std::filesystem::path&);
+    /// Reads <root>/config/config.json. Never fails: a missing, unreadable or broken file means defaults, and
+    /// an empty root or a read-only directory only means the settings are not persisted.
+    void load(const std::filesystem::path& root);
+    /// Applies one setting by spec key. Returns false if the key or value is not valid.
     bool change(std::string_view key, std::string_view value);
     std::shared_ptr<const core::Config> snapshot() const;
 private:

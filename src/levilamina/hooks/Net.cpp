@@ -4,11 +4,11 @@
 // The marker command is announced in the server's command list. Only then are LeviLamina runtime packets sent, so a
 // vanilla server never receives one.
 
-#include "levilamina/hooks/Net.h"
+#include "levilamina/hooks/Net.hpp"
 
-#include "levilamina/hooks/State.h"
-#include "levilamina/net/Packets.h"
-#include "levilamina/net/Protocol.h"
+#include "levilamina/hooks/State.hpp"
+#include "levilamina/net/Packets.hpp"
+#include "levilamina/net/Protocol.hpp"
 
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/Listener.h"

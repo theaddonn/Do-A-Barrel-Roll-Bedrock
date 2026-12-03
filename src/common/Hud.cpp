@@ -1,4 +1,4 @@
-#include "mod/core/Hud.h"
+#include "common/Hud.hpp"
 
 #include <algorithm>
 

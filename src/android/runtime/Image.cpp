@@ -1,4 +1,5 @@
 #include "Image.hpp"
+#include "Log.hpp"
 #include <algorithm>
 #include <elf.h>
 #include <link.h>
@@ -30,9 +31,31 @@ std::vector<std::int16_t> bytePattern(std::string_view text) {
     }
     return result;
 }
+// PT_NOTE: a sequence of { namesz, descsz, type, name, desc }, name and desc padded to 4 bytes.
+std::string gnuBuildId(const std::uint8_t* note, std::size_t size) {
+    while (size >= 12) {
+        const auto nameSize = read<std::uint32_t>(note), descSize = read<std::uint32_t>(note, 4), type = read<std::uint32_t>(note, 8);
+        const std::size_t name = 12, desc = name + ((static_cast<std::size_t>(nameSize) + 3) & ~std::size_t(3));
+        const std::size_t next = desc + ((static_cast<std::size_t>(descSize) + 3) & ~std::size_t(3));
+        if (nameSize > size || descSize > size || next > size) break;
+        if (type == NT_GNU_BUILD_ID && nameSize == 4 && !std::memcmp(note + name, "GNU", 4)) {
+            static constexpr char digits[] = "0123456789abcdef";
+            std::string result;
+            for (std::size_t index = 0; index < descSize; ++index) {
+                result += digits[note[desc + index] >> 4];
+                result += digits[note[desc + index] & 15];
+            }
+            return result;
+        }
+        note += next;
+        size -= next;
+    }
+    return {};
+}
 }
 bool Image::locate() {
     segments.clear();
+    buildId.clear();
     unwindHeader = unwindTable = unwindCount = 0;
     dl_iterate_phdr([](dl_phdr_info* info, std::size_t, void* argument) {
         std::string_view name(info->dlpi_name ? info->dlpi_name : "");
@@ -42,6 +65,8 @@ bool Image::locate() {
         for (std::size_t index = 0; index < info->dlpi_phnum; ++index) {
             const auto& header = info->dlpi_phdr[index];
             if (header.p_type == PT_GNU_EH_FRAME) image.unwindHeader = info->dlpi_addr + header.p_vaddr;
+            if (header.p_type == PT_NOTE && image.buildId.empty())
+                image.buildId = gnuBuildId(reinterpret_cast<const std::uint8_t*>(info->dlpi_addr + header.p_vaddr), header.p_memsz);
             if (header.p_type != PT_LOAD || !(header.p_flags & PF_R)) continue;
             const auto begin = info->dlpi_addr + header.p_vaddr;
             if (header.p_memsz && begin + header.p_memsz > begin)
@@ -166,45 +191,54 @@ std::uintptr_t Image::vtable(std::string_view name) const {
 }
 
 bool Image::resolve(Targets& output) {
-    if (!unwindTable) { return false; }
+    DABR_LOG(INFO, "libminecraftpe.so build id: %s", buildId.empty() ? "(none)" : buildId.c_str());
+    if (!build::kSupportedBuildIds.empty() &&
+        std::find(build::kSupportedBuildIds.begin(), build::kSupportedBuildIds.end(), buildId) == build::kSupportedBuildIds.end()) {
+        DABR_LOG(ERROR, "This build of the game is not one the mod was made for");
+        return false;
+    }
+    if (!unwindTable) { DABR_LOG(ERROR, "libminecraftpe.so has no unwind table"); return false; }
+    const auto name = [](build::Symbol id) { return build::SymbolNames[static_cast<std::size_t>(id)].data(); };
+    // Target of the `bl` at `call`, 0 if there is none.
+    const auto callTarget = [&](std::uintptr_t call) -> std::uintptr_t {
+        if (!contains(call, 4, PF_R | PF_X)) return 0;
+        const auto word = read<std::uint32_t>(reinterpret_cast<const void*>(call));
+        if ((word & 0xfc000000u) != 0x94000000u) return 0;
+        std::int64_t displacement = word & 0x03ffffffu;
+        if (displacement & 0x02000000) displacement -= 0x04000000;
+        return static_cast<std::uintptr_t>(static_cast<std::int64_t>(call) + displacement * 4);
+    };
     std::array<std::uintptr_t, static_cast<std::size_t>(build::Symbol::Count)> addresses{};
     std::array<std::uintptr_t, static_cast<std::size_t>(build::Symbol::Count)> anchors{};
     for (const auto& spec : build::Code) {
         const auto pattern = bytePattern(spec.pattern);
-        if (pattern.empty()) { return false; }
+        if (pattern.empty()) { DABR_LOG(ERROR, "Signature %s is malformed", name(spec.id)); return false; }
         std::uintptr_t match = 0;
         const auto count = scan(pattern, match);
         if (count != 1) {
+            DABR_LOG(ERROR, "Signature %s %s", name(spec.id), count ? "matches more than once" : "was not found");
             return false;
         }
         auto entry = functionEntry(match, pattern.size());
-        if (!entry) { return false; }
+        if (!entry) { DABR_LOG(ERROR, "Signature %s is not inside a function", name(spec.id)); return false; }
         if (spec.resolve == build::ResolveKind::Call) {
-            if (spec.callOffset > pattern.size() || pattern.size() - spec.callOffset < 4) { return false; }
-            const auto call = match + spec.callOffset;
-            const auto word = read<std::uint32_t>(reinterpret_cast<const void*>(call));
-            if ((word & 0xfc000000u) != 0x94000000u) { return false; }
-            std::int64_t displacement = word & 0x03ffffffu;
-            if (displacement & 0x02000000) displacement -= 0x04000000;
-            entry = static_cast<std::uintptr_t>(static_cast<std::int64_t>(call) + displacement * 4);
-            if (functionEntry(entry, 4) != entry) { return false; }
+            if (spec.callOffset > pattern.size() || pattern.size() - spec.callOffset < 4) { DABR_LOG(ERROR, "Signature %s is malformed", name(spec.id)); return false; }
+            entry = callTarget(match + spec.callOffset);
+            if (!entry || functionEntry(entry, 4) != entry) { DABR_LOG(ERROR, "Signature %s does not lead to a function", name(spec.id)); return false; }
         }
         anchors[static_cast<std::size_t>(spec.id)] = match;
         addresses[static_cast<std::size_t>(spec.id)] = entry;
     }
     for (const auto& spec : build::References) {
         const auto source = anchors[static_cast<std::size_t>(spec.source)];
-        const auto call = source + spec.callOffset;
-        if (!source || !contains(call, 4, PF_R | PF_X)) { return false; }
-        const auto word = read<std::uint32_t>(reinterpret_cast<const void*>(call));
-        if ((word & 0xfc000000u) != 0x94000000u) { return false; }
-        std::int64_t displacement = word & 0x03ffffffu;
-        if (displacement & 0x02000000) displacement -= 0x04000000;
-        const auto target = static_cast<std::uintptr_t>(static_cast<std::int64_t>(call) + displacement * 4);
-        if (addresses[static_cast<std::size_t>(spec.id)] != target) { return false; }
+        const auto target = source ? callTarget(source + spec.callOffset) : 0;
+        if (!target || target != addresses[static_cast<std::size_t>(spec.id)]) {
+            DABR_LOG(ERROR, "%s does not call %s where expected", name(spec.source), name(spec.id));
+            return false;
+        }
     }
     const auto table = vtable("24MinecraftUIRenderContext");
-    if (!table) { return false; }
+    if (!table) { DABR_LOG(ERROR, "The UI render context vtable was not found"); return false; }
     Targets result;
     for (std::size_t index = 0; index < addresses.size(); ++index) {
         const auto address = addresses[index];

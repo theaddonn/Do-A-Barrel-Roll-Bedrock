@@ -2,7 +2,7 @@
 // The momentum crosshair is the vanilla one: HudCursorRenderer centres its sprite at (guiSize - owner.mSize) / 2, so
 // shrinking owner.mSize around the original call moves it.
 
-#include "levilamina/hooks/State.h"
+#include "levilamina/hooks/State.hpp"
 
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/render/UIRenderEvent.h"
@@ -15,7 +15,7 @@
 #include "mc/client/player/LocalPlayer.h"
 #include "mc/deps/core/math/Color.h"
 #include "mc/deps/input/RectangleArea.h"
-#include "levilamina/core/Hud.h"
+#include "common/Hud.hpp"
 
 #include <cstdint>
 #include <vector>

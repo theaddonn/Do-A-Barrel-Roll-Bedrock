@@ -38,9 +38,6 @@ jobs:
           if-no-files-found: error
           path: |
             bin/
-            !bin/**/*.pdb
-            !bin/**/*.sym
-            !bin/**/*.ilk
 
   android:
     runs-on: ubuntu-latest

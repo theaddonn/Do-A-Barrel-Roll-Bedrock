@@ -1,4 +1,4 @@
-#include "levilamina/hooks/State.h"
+#include "levilamina/hooks/State.hpp"
 
 #include "ll/api/memory/Hook.h"
 #include "mc/client/game/ClientInstance.h"

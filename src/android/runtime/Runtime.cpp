@@ -1,5 +1,6 @@
 #include "Runtime.hpp"
 #include "Input.hpp"
+#include "Log.hpp"
 #include "config/Settings.hpp"
 #include "game/Hooks.hpp"
 #include "game/Camera.hpp"
@@ -43,10 +44,10 @@ bool Runtime::load(const ModLocation& location) {
     insideLoader = true;
     const bool connected = host.connect();
     insideLoader = false;
-    if (!connected) { return false; }
-    if (location.root.empty() || !Settings::get().load(location.root)) { return false; }
-    if (!menu.connect(location.owner)) { return false; }
-    if (!Input::get().connect()) { menu.disconnect(); return false; }
+    if (!connected) { DABR_LOG(ERROR, "libpreloader.so has no hook API, not loading"); return false; }
+    Settings::get().load(location.root);
+    if (!menu.connect(location.owner)) { DABR_LOG(ERROR, "Could not register with the launcher's mod menu"); return false; }
+    if (!Input::get().connect()) { DABR_LOG(ERROR, "Could not register input callbacks"); menu.disconnect(); return false; }
     auto* handle = dlopen("libpreloader.so", RTLD_NOW | RTLD_NOLOAD);
     const auto resolve = [&](const char* name) {
         auto* symbol = handle ? dlsym(handle, name) : nullptr;
@@ -56,24 +57,31 @@ bool Runtime::load(const ModLocation& location) {
     menuFlag = reinterpret_cast<Flag>(resolve("Java_org_levimc_launcher_preloader_PreloaderInput_nativeIsShowingMenu"));
     pauseFlag = reinterpret_cast<Flag>(resolve("Java_org_levimc_launcher_preloader_PreloaderInput_nativeIsPauseMenuOpen"));
     if (handle) dlclose(handle);
-    if (!hudFlag) { menu.disconnect(); return false; }
+    if (!hudFlag) { DABR_LOG(ERROR, "The launcher does not report the HUD state, not loading"); menu.disconnect(); return false; }
     if (image.locate()) return true;
+    // The game library is not loaded yet: watch the loader and install when it arrives.
     bool observed = false;
     if (auto* ordinary = dlsym(RTLD_DEFAULT, "dlopen")) observed |= host.install(ordinary, reinterpret_cast<void*>(openHook), reinterpret_cast<void**>(&openNext));
     if (auto* extended = dlsym(RTLD_DEFAULT, "android_dlopen_ext")) observed |= host.install(extended, reinterpret_cast<void*>(openExtHook), reinterpret_cast<void**>(&openExtNext));
-    if (!observed) { menu.disconnect(); }
+    if (!observed) { DABR_LOG(ERROR, "libminecraftpe.so is not loaded and the loader cannot be watched"); menu.disconnect(); }
     return observed;
 }
 bool Runtime::install() {
     if (installed) { running.store(true, std::memory_order_release); return true; }
     if (!image.locate()) return true;
-    if (!image.resolve(targets)) { return false; }
+    if (!image.resolve(targets)) {
+        DABR_LOG(ERROR, "This Minecraft build is not supported (see the messages above), the mod stays off");
+        return false;
+    }
     if (!installGameHooks(host, targets) || !installCameraHooks(host, targets) || !installHudHooks(host, targets)) {
+        // The hooks that did go in stay pass-throughs (running is false); enabling again retries the rest.
+        DABR_LOG(ERROR, "Could not install every hook, the mod stays off");
         running.store(false);
         return false;
     }
     installed = true;
     running.store(true, std::memory_order_release);
+    DABR_LOG(INFO, "Hooks installed");
     return true;
 }
 bool Runtime::enable() {

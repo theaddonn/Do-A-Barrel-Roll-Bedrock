@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 namespace dabr {
@@ -80,6 +81,15 @@ static_assert(sizeof(std::string) == 24);
 static_assert(sizeof(std::filesystem::path) == 24);
 static_assert(sizeof(GamepadEvent) == 52);
 static_assert(sizeof(std::optional<std::string>) == 32);
+// GlideRotation is returned by value across the hook boundary. AAPCS64 passes it in x0/x1 only if it is at
+// most 16 bytes *and* trivial for the purposes of calls (trivial copy/move constructors and destructor);
+// otherwise the caller passes a result pointer in x8 and our hook and the game would disagree. That depends on
+// how this libc++ defines optional and pair, so pin it: a toolchain where this stops holding must not build.
 static_assert(sizeof(GlideRotation) == 12);
+static_assert(std::is_trivially_copy_constructible_v<GlideRotation>);
+static_assert(std::is_trivially_move_constructible_v<GlideRotation>);
+static_assert(std::is_trivially_destructible_v<GlideRotation>);
+// GamepadEvent (52 bytes) is larger than 16 bytes: always returned through x8, whatever its members are.
+static_assert(std::is_trivially_copyable_v<GamepadEvent>);
 static_assert(typeHash("MinecraftCamera::CameraComponent") == 0x4f6047c7u);
 }

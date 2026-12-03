@@ -1,5 +1,7 @@
-set_version("0.2.0-mc26.51")
+-- Windows x64: LeviLamina client mod and server plugin, for Minecraft 1.26.51.
 local root = os.projectdir()
+local version = mod_version .. "-mc26.51"
+set_version(version)
 
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
@@ -13,10 +15,10 @@ end
 
 target("DoABarrelRoll")
     add_rules("@levibuildscript/linkrule")
-    add_rules("@levibuildscript/modpacker", {modName = "DoABarrelRoll", modVersion = "0.2.0-mc26.51", modPlatform = get_config("target_type")})
+    add_rules("@levibuildscript/modpacker", {modName = "DoABarrelRoll", modVersion = version, modPlatform = get_config("target_type")})
     if is_plat("windows") then
         add_defines("NOMINMAX", "UNICODE", "_HAS_CXX23=1")
-        set_exceptions("none")
+        set_exceptions("none") -- To avoid conflicts with /EHa.
         add_cxflags( "/EHa", "/utf-8", "/W4", "/w44265", "/w44289", "/w44296", "/w45263", "/w44738", "/w45204")
         add_cxflags(
             "/EHs",
@@ -36,8 +38,8 @@ target("DoABarrelRoll")
     add_packages("levilamina")
     set_kind("shared")
     set_languages("c++20")
-    set_symbols("none")
-    add_headerfiles(path.join(root, "src/common/*.h"), path.join(root, "src/levilamina/**.h"))
+    set_symbols("debug")
+    add_headerfiles(path.join(root, "src/common/*.hpp"), path.join(root, "src/levilamina/**.hpp"))
     add_includedirs(path.join(root, "src"))
     add_files(
         path.join(root, "src/common/*.cpp"),

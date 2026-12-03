@@ -1,4 +1,4 @@
-#include "levilamina/core/ServerConfig.h"
+#include "levilamina/core/ServerConfig.hpp"
 
 #include <algorithm>
 #include <fstream>
