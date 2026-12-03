@@ -10,7 +10,8 @@
       "platform:levilamina",
       "type:mod",
       "platform:client",
-      "platform:server"
+      "platform:server",
+      "transportation"
     ],
     "avatar_url": "https://raw.githubusercontent.com/theaddonn/Do-A-Barrel-Roll-Bedrock/refs/heads/main/resources/pack_icon.png"
   },
