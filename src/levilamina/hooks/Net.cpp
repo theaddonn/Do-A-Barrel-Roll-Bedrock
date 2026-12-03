@@ -189,7 +189,12 @@ LL_TYPE_INSTANCE_HOOK(NetTickHook, ll::memory::HookPriority::Highest, LocalPlaye
 
 class ConfigSyncHandler : public ll::network::PacketHandlerBase<ConfigSyncHandler, net::ConfigSyncS2CPacket> {
 public:
-    void handlePacket(NetworkIdentifier const&, NetEventCallback&, net::ConfigSyncS2CPacket const& packet) const {
+    void handlePacket(
+        NetworkIdentifier const&,
+        NetEventCallback&,
+        ll::network::PacketSide,
+        net::ConfigSyncS2CPacket const& packet
+    ) const {
         if (!enabled) return;
         Inbound in;
         in.isConfig        = true;
@@ -203,7 +208,12 @@ public:
 
 class RollSyncHandler : public ll::network::PacketHandlerBase<RollSyncHandler, net::RollSyncS2CPacket> {
 public:
-    void handlePacket(NetworkIdentifier const&, NetEventCallback&, net::RollSyncS2CPacket const& packet) const {
+    void handlePacket(
+        NetworkIdentifier const&,
+        NetEventCallback&,
+        ll::network::PacketSide,
+        net::RollSyncS2CPacket const& packet
+    ) const {
         if (!enabled) return;
         Inbound in;
         in.actorId = packet.actorId;

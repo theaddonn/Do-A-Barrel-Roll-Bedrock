@@ -76,11 +76,12 @@ LL_TYPE_INSTANCE_HOOK(
     ClientInstance,
     &ClientInstance::$update,
     bool,
-    bool isInitFinished
+    bool isInitFinished,
+    bool allowGameUpdate
 ) {
     // Poll before the game update so the stick state used to filter this frame's turn deltas is current.
     pollGamepad(isInitFinished && state::isHudTopScreen(*this));
-    bool result = origin(isInitFinished);
+    bool result = origin(isInitFinished, allowGameUpdate);
 
     auto  now = Clock::now();
     float dt  = lastFrame.time_since_epoch().count() == 0

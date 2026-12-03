@@ -2,7 +2,7 @@
   "format_version": 3,
   "format_uuid": "289f771f-2c9a-4d73-9f3f-8492495a924d",
   "tooth": "github.com/theaddonn/Do-A-Barrel-Roll-Bedrock",
-  "version": "0.2.0-mc26.51",
+  "version": "0.2.0-mc26.60",
   "info": {
     "name": "Do a Barrel Roll",
     "description": "Full pitch, yaw and roll elytra flight for Minecraft Bedrock, ported from the Do a Barrel Roll Java mod.",
@@ -20,7 +20,7 @@
       "label": "client",
       "platform": "win-x64",
       "dependencies": {
-        "github.com/LiteLDev/LeviLamina#client": "26.51.6"
+        "github.com/LiteLDev/LeviLamina#client": "26.60.12"
       },
       "assets": [
         {
@@ -56,7 +56,7 @@
       "label": "server",
       "platform": "win-x64",
       "dependencies": {
-        "github.com/LiteLDev/LeviLamina": "26.51.6"
+        "github.com/LiteLDev/LeviLamina": "26.60.12"
       },
       "assets": [
         {
@@ -68,13 +68,13 @@
             {
               "type": "dir",
               "src": "DoABarrelRoll/",
-              "dest": "plugins/DoABarrelRoll/"
+              "dest": "mods/DoABarrelRoll/"
             }
           ]
         }
       ],
       "preserve_files": [
-        "plugins/DoABarrelRoll/config/config.json"
+        "mods/DoABarrelRoll/config/config.json"
       ],
       "remove_files": [],
       "scripts": {

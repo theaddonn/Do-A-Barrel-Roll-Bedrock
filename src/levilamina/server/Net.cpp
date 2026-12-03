@@ -203,7 +203,12 @@ void handleRollSync(NetworkIdentifier const& id, SubClientId subId, net::RollSyn
 
 class HelloHandler : public ll::network::PacketHandlerBase<HelloHandler, net::HelloC2SPacket> {
 public:
-    void handlePacket(NetworkIdentifier const& id, NetEventCallback&, net::HelloC2SPacket const& packet) const {
+    void handlePacket(
+        NetworkIdentifier const& id,
+        NetEventCallback&,
+        ll::network::PacketSide,
+        net::HelloC2SPacket const& packet
+    ) const {
         if (enabled) handleHello(id, packet.mSenderSubId, packet.protocolVersion);
     }
 };
@@ -211,15 +216,24 @@ public:
 class ConfigResponseHandler
 : public ll::network::PacketHandlerBase<ConfigResponseHandler, net::ConfigResponseC2SPacket> {
 public:
-    void
-    handlePacket(NetworkIdentifier const& id, NetEventCallback&, net::ConfigResponseC2SPacket const& packet) const {
+    void handlePacket(
+        NetworkIdentifier const& id,
+        NetEventCallback&,
+        ll::network::PacketSide,
+        net::ConfigResponseC2SPacket const& packet
+    ) const {
         if (enabled) handleResponse(id, packet.mSenderSubId, packet.protocolVersion, packet.success);
     }
 };
 
 class RollSyncHandler : public ll::network::PacketHandlerBase<RollSyncHandler, net::RollSyncC2SPacket> {
 public:
-    void handlePacket(NetworkIdentifier const& id, NetEventCallback&, net::RollSyncC2SPacket const& packet) const {
+    void handlePacket(
+        NetworkIdentifier const& id,
+        NetEventCallback&,
+        ll::network::PacketSide,
+        net::RollSyncC2SPacket const& packet
+    ) const {
         if (enabled) handleRollSync(id, packet.mSenderSubId, packet);
     }
 };

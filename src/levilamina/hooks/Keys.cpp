@@ -51,7 +51,8 @@ LL_TYPE_INSTANCE_HOOK(
     ClientInstance,
     &ClientInstance::$update,
     bool,
-    bool isInitFinished
+    bool isInitFinished,
+    bool allowGameUpdate
 ) {
     if (active) {
         if (isInitFinished) flushMessages(*this);
@@ -69,7 +70,7 @@ LL_TYPE_INSTANCE_HOOK(
             state::keys.*held.field = down;
         }
     }
-    return origin(isInitFinished);
+    return origin(isInitFinished, allowGameUpdate);
 }
 
 void save() {

@@ -1,11 +1,11 @@
--- Windows x64: LeviLamina client mod and server plugin, for Minecraft 1.26.51.
+-- Windows x64: LeviLamina client mod and server plugin, for Minecraft 1.26.60.
 local root = os.projectdir()
-local version = mod_version .. "-mc26.51"
+local version = mod_version .. "-mc26.60"
 set_version(version)
 
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
-add_requires("levilamina 26.51.6", {configs = {target_type = get_config("target_type")}})
+add_requires("levilamina 26.60.12", {configs = {target_type = get_config("target_type")}})
 
 add_requires("levibuildscript 0.6.1")
 
