@@ -1,0 +1,38 @@
+format = 4
+id = "github.com/theaddonn/Do-A-Barrel-Roll-Bedrock"
+version = "0.2.0-mc26.60"
+
+[info]
+name = "Do a Barrel Roll"
+description = "Full pitch, yaw and roll elytra flight for Minecraft Bedrock, ported from the Do a Barrel Roll Java mod."
+tags = ["platform:levilamina", "type:mod", "platform:client", "platform:server", "transportation"]
+logo = "https://raw.githubusercontent.com/theaddonn/Do-A-Barrel-Roll-Bedrock/refs/heads/main/resources/pack_icon.png"
+
+# The default variant has an entry for each side, like LeviLamina's own package: lip and LeviLauncher pick the
+# server build for servers and the client build for clients, so the mod is installed by its bare id on both.
+
+[[variants.""]]
+side = "server"
+platform = "win-x64"
+preserve = ["mods/DoABarrelRoll/config/config.json"]
+
+[variants."".deps]
+"github.com/LiteLDev/LeviLamina" = "26.60.12"
+
+[[variants."".assets]]
+type = "zip"
+urls = ["https://{{id}}/releases/download/v{{version}}/Do-A-Barrel-Roll-Bedrock-server-windows-x64.zip"]
+place = [{ src = "DoABarrelRoll/", dest = "mods/DoABarrelRoll/" }]
+
+[[variants.""]]
+side = "client"
+platform = "win-x64"
+preserve = ["mods/DoABarrelRoll/config/config.json"]
+
+[variants."".deps]
+"github.com/LiteLDev/LeviLamina" = "26.60.12"
+
+[[variants."".assets]]
+type = "zip"
+urls = ["https://{{id}}/releases/download/v{{version}}/Do-A-Barrel-Roll-Bedrock-client-windows-x64.zip"]
+place = [{ src = "DoABarrelRoll/", dest = "mods/DoABarrelRoll/" }]

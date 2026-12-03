@@ -6,15 +6,15 @@ A port of [Do a Barrel Roll](https://codeberg.org/enjarai/do-a-barrel-roll) by e
 
 ## Compatibility
 
-| Platform | Component                     | Version                           |
-| -------- | ----------------------------- | --------------------------------- |
-| Windows  | Minecraft Bedrock for Windows | 1.26.51.01                        |
-| Windows  | LeviLamina                    | 26.51.6 (client)                  |
-| Android  | Minecraft Bedrock for Android | 1.26.52, 64-bit ARM (`arm64-v8a`) |
-| Android  | LeviLauncher                  | a version with the mod menu       |
-| Android  | Android                       | 9 or newer                        |
+| Platform | Component                     | Version                                      |
+| -------- | ----------------------------- | -------------------------------------------- |
+| Windows  | Minecraft Bedrock for Windows | 1.26.60.5                                    |
+| Windows  | LeviLamina                    | 26.60.12 (client)                            |
+| Android  | Minecraft Bedrock for Android | 1.26.60 to 1.26.6x, 64-bit ARM (`arm64-v8a`) |
+| Android  | LeviLauncher                  | a version with the mod menu                  |
+| Android  | Android                       | 9 or newer                                   |
 
-The Android build is tied to that game version: the launcher only offers it for 1.26.52, and the mod finds the game's functions by signature. If one of them cannot be found it hooks nothing and stays off; the reason is written to logcat under the tag `DoABarrelRoll`.
+The Android build is tied to those game versions: the launcher only offers it for 1.26.6x. It was checked against 1.26.60.29 and 1.26.63.1. On any build the mod first looks for the game functions it uses by signature, and for game code that shows most of the data it reads is where it expects it (everything that has moved between game versions so far). If anything is missing it hooks nothing and stays off, and the reason is written to logcat under the tag `DoABarrelRoll`. Minecraft 1.26.70 is refused that way.
 
 ## Installation
 
@@ -23,7 +23,7 @@ The Android build is tied to that game version: the launcher only offers it for 
 With [lip](https://github.com/LiteLDev/lip), from the game directory:
 
 ```
-lip install github.com/theaddonn/Do-A-Barrel-Roll-Bedrock#client
+lip install github.com/theaddonn/Do-A-Barrel-Roll-Bedrock
 ```
 
 Or download `Do-A-Barrel-Roll-Bedrock-client-windows-x64.zip` from the [releases](https://github.com/theaddonn/Do-A-Barrel-Roll-Bedrock/releases) and extract the `DoABarrelRoll` folder into `mods/`.
@@ -115,7 +115,7 @@ Bedrock movement is server-authoritative. Thrust only works in singleplayer, in 
 
 ## Server mod
 
-A second build of the same project runs on Bedrock Dedicated Server with LeviLamina 26.51.6 (server). It is optional; clients without it are unaffected, and the client mod works on vanilla servers as before.
+A second build of the same project runs on Bedrock Dedicated Server 1.26.60.6 with LeviLamina 26.60.12 (server). It is optional; clients without it are unaffected, and the client mod works on vanilla servers as before.
 
 With the server mod and the client mod, players get:
 
@@ -123,7 +123,7 @@ With the server mod and the client mod, players get:
 - Other players see your roll.
 - Server-controlled config: thrust can be allowed, the mod can be forced on, and players can be kicked if they lack the mod.
 
-Install with lip: `lip install github.com/theaddonn/Do-A-Barrel-Roll-Bedrock#server`, or extract `Do-A-Barrel-Roll-Bedrock-server-windows-x64.zip` into the server directory so that `plugins/DoABarrelRoll` exists. The config is `plugins/DoABarrelRoll/config/config.json`:
+Install with lip, from the server directory: `lip install github.com/theaddonn/Do-A-Barrel-Roll-Bedrock`, or extract `Do-A-Barrel-Roll-Bedrock-server-windows-x64.zip` into the server directory so that `mods/DoABarrelRoll` exists. The config is `mods/DoABarrelRoll/config/config.json`:
 
 | Option             | Default | Meaning                                                              |
 | ------------------ | ------- | -------------------------------------------------------------------- |
