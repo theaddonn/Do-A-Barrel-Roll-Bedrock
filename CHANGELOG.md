@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Android client for [LeviLauncher](https://github.com/LiteLDev/LeviLaunchroid) (`arm64-v8a`, Minecraft 1.26.52), by Light ([#1](https://github.com/theaddonn/Do-A-Barrel-Roll-Bedrock/pull/1)). It is released as `DoABarrelRoll.levipack` and has on-screen flight buttons, touch look sensitivity and a settings page in the launcher's mod menu. Thrust, the horizon and the server mod features are Windows only.
 - Pack icon (by Mizeno, from the Java mod), used as the tooth avatar.
+
+### Changed
+
+- The config keeps keys it does not know when it is saved, so it can be shared between Windows and Android. It is also no longer rewritten when nothing changed, and is written through a temporary file.
+- The flight logic and the config moved to `src/common` and are shared by both platforms; the Windows sources moved from `src/mod` to `src/levilamina`.
 
 ## [0.2.0-mc26.51] - 2026-10-19
 

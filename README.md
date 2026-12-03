@@ -2,16 +2,23 @@
 
 # Do a Barrel Roll (Bedrock)
 
-A port of [Do a Barrel Roll](https://codeberg.org/enjarai/do-a-barrel-roll) by enjarai to Minecraft Bedrock Edition, as a [LeviLamina](https://github.com/LiteLDev/LeviLamina) client mod. It adds full pitch, yaw and roll to elytra flight.
+A port of [Do a Barrel Roll](https://codeberg.org/enjarai/do-a-barrel-roll) by enjarai to Minecraft Bedrock Edition. It adds full pitch, yaw and roll to elytra flight. On Windows it is a [LeviLamina](https://github.com/LiteLDev/LeviLamina) client mod, on Android a native mod for [LeviLauncher](https://github.com/LiteLDev/LeviLaunchroid).
 
 ## Compatibility
 
-| Component                     | Version          |
-| ----------------------------- | ---------------- |
-| Minecraft Bedrock for Windows | 1.26.51.01       |
-| LeviLamina                    | 26.51.6 (client) |
+| Platform | Component                     | Version                           |
+| -------- | ----------------------------- | --------------------------------- |
+| Windows  | Minecraft Bedrock for Windows | 1.26.51.01                        |
+| Windows  | LeviLamina                    | 26.51.6 (client)                  |
+| Android  | Minecraft Bedrock for Android | 1.26.52, 64-bit ARM (`arm64-v8a`) |
+| Android  | LeviLauncher                  | a version with the mod menu       |
+| Android  | Android                       | 9 or newer                        |
+
+The Android build is tied to that game version: the launcher only offers it for 1.26.52, and the mod finds the game's functions by signature. If one of them cannot be found it hooks nothing and stays off; the reason is written to logcat under the tag `DoABarrelRoll`.
 
 ## Installation
+
+### Windows
 
 With [lip](https://github.com/LiteLDev/lip), from the game directory:
 
@@ -21,15 +28,24 @@ lip install github.com/theaddonn/Do-A-Barrel-Roll-Bedrock#client
 
 Or download `Do-A-Barrel-Roll-Bedrock-client-windows-x64.zip` from the [releases](https://github.com/theaddonn/Do-A-Barrel-Roll-Bedrock/releases) and extract the `DoABarrelRoll` folder into `mods/`.
 
+### Android
+
+1. Install [LeviLauncher](https://github.com/LiteLDev/LeviLaunchroid).
+2. Download `DoABarrelRoll.levipack` from the [releases](https://github.com/theaddonn/Do-A-Barrel-Roll-Bedrock/releases), import it in the launcher's mod manager and enable it.
+3. Start Minecraft through LeviLauncher.
+
 ## Features
 
 - Full pitch, yaw and roll while gliding, with smoothing, banking, automatic righting and momentum-based mouse.
 - Camera roll and player model roll.
-- Optional artificial horizon and momentum widget HUD.
-- Optional thrust with smoke particles.
+- Momentum widget HUD.
 - Keyboard, mouse and controller support.
+- Windows only: optional artificial horizon, optional thrust with smoke particles, and the [server mod](#server-mod) features.
+- Android only: movable on-screen flight buttons, touch look sensitivity, and a settings page in the launcher's mod menu.
 
 ## Controls
+
+### Windows
 
 Keys are listed in the controls screen under the mod's name.
 
@@ -48,9 +64,15 @@ Controller (XInput):
 | LB / RB    | Yaw left / right      |
 | RT / LT    | Thrust forward / back |
 
+### Android
+
+Look around on the touch screen to steer. While you fly, the mod shows its on-screen buttons; they can be moved, resized or hidden one by one in the launcher's HUD editor. Yaw left and yaw right are visible by default, the buttons for toggling the mod, pitch up/down and roll left/right are hidden.
+
+With a keyboard, `I` toggles the mod and `A` / `D` yaw; the other actions are unbound. With a controller, the right stick rolls and pitches and the bumpers yaw. Keys are rebound in the mod's page of the launcher's mod menu, which also has every other setting.
+
 ## Configuration
 
-The config is written on first start to `mods/DoABarrelRoll/config/config.json`, using the same layout as the Java mod. Main options:
+The config is written on first start to `mods/DoABarrelRoll/config/config.json` on Windows and to `config/config.json` in the mod's own folder on Android. It uses the same layout as the Java mod. Main options:
 
 | Option                                  | Default |
 | --------------------------------------- | ------- |
@@ -73,6 +95,19 @@ The config is written on first start to `mods/DoABarrelRoll/config/config.json`,
 | `general.misc.thrust_allow_remote`      | `false` |
 | `sensitivity.desktop` / `.controller`   | pitch 1.0, yaw 0.4, roll 1.0 |
 | `sensitivity.camera_smoothing`          | pitch 1.0, yaw 2.5, roll 1.0 |
+
+`general.hud`, `general.thrust`, `general.misc.thrust_allow_remote` and `general.misc.enable_easter_eggs` only exist on Windows. Android has these instead, all of them also in the launcher's mod menu:
+
+| Option                    | Default | Meaning |
+| ------------------------- | ------- | ------- |
+| `sensitivity.touch`       | pitch 1.0, yaw 0.4, roll 1.0 | Sensitivity of touch look gestures |
+| `android.touch_buttons`   | `true`  | Show the on-screen flight buttons while flying |
+| `android.button_opacity`  | `70.0`  | Opacity of those buttons in percent, 10 to 100 |
+| `android.keybinds.toggle_enabled` | `37` (I) | Android key code, `0` for unbound |
+| `android.keybinds.yaw_left` / `.yaw_right` | `29` (A) / `32` (D) | |
+| `android.keybinds.pitch_up` / `.pitch_down` / `.roll_left` / `.roll_right` | `0` | |
+
+A config can be copied from one platform to the other. Each platform ignores the other's keys and leaves them in the file, so nothing is lost when it saves. On Android a config that cannot be parsed is set aside as `config.json.invalid` and the defaults are used.
 
 ## Thrust limitation
 
@@ -102,8 +137,9 @@ Operators ignore `forceEnabled` and may always thrust. Clients detect the server
 
 ## Not ported
 
-- In-game config screen (edit the JSON file).
+- In-game config screen on Windows (edit the JSON file). On Android the launcher's mod menu has one.
 - In-game editing of the server config.
+- On Android: thrust and its particles, the artificial horizon, and everything that needs the server mod (your roll is not sent to other players, and a server cannot configure or require the mod).
 
 ## Building
 
@@ -116,6 +152,17 @@ xmake
 
 Pass `--target_type=client` (default) or `--target_type=server` to `xmake f` to pick the variant. The built mod is in `bin/DoABarrelRoll`.
 
+For Android, with the Android NDK (CI uses r28c) and Python 3, on any host:
+
+```
+xmake f -y -p android -a arm64-v8a -m release --toolchain=ndk --runtimes=c++_shared --ndk=/path/to/android-ndk --ndk_sdkver=28
+xmake
+```
+
+This builds `bin/android/DoABarrelRoll.so` and packs it into `bin/android/DoABarrelRoll.levipack`.
+
+The sources are split by platform: `src/common` is the engine-independent flight logic and config shared by both, `src/levilamina` the Windows client and server, `src/android` the Android client. The Android signatures and offsets are in `include/android/dabr`, with notes on what to redo after a game update.
+
 ## License
 
-GPL-3.0, like the original mod. Credit for Do a Barrel Roll goes to [enjarai](https://codeberg.org/enjarai); the icon is by Mizeno, from the original mod.
+GPL-3.0, like the original mod. Credit for Do a Barrel Roll goes to [enjarai](https://codeberg.org/enjarai); the icon is by Mizeno, from the original mod. The Android port is by [Light](https://github.com/RadiantByte).
